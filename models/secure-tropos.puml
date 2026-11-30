@@ -1,0 +1,106 @@
+@startuml secure-tropos
+' ----------------------------------------------------------------------------
+' Práctica P10 · Modelo Secure Tropos — Recuperación de contraseña en COORDIA
+' Adaptación manual a PlantUML (la notación i*/Secure Tropos no exporta
+' directamente con el plugin de Visual Paradigm; véase el informe, §2).
+' Convención de colores:
+'   azul  = actor legítimo · verde = objetivo legítimo
+'   rojo  = actor malicioso · naranja = objetivo malicioso (amenaza)
+'   morado = objetivo de seguridad (requisito de protección derivado)
+' ----------------------------------------------------------------------------
+
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  BackgroundColor<<goal>> PaleGreen
+  BackgroundColor<<threat>> Moccasin
+  BackgroundColor<<secgoal>> Lavender
+  BackgroundColor<<sud>> LightBlue
+}
+skinparam actor {
+  BackgroundColor<<legit>> LightBlue
+  BackgroundColor<<attacker>> MistyRose
+}
+
+title Secure Tropos: recuperación de contraseña en COORDIA\n(SUD: módulo de recuperación de contraseña)
+
+' ---------------------------- Sistema --------------------------------------
+rectangle "SUD: Módulo de recuperación\nde contraseña de COORDIA" <<sud>> as SUD
+
+' -------------------------- Actores legítimos ------------------------------
+actor "Ciudadano\n(usuario registrado)" <<legit>> as Ciudadano
+actor "Miembro de organismo\n(gestor municipal)" <<legit>> as Gestor
+actor "Administrador\nde COORDIA" <<legit>> as Admin
+actor "Organización\n(Ayuntamiento / COORDIA)" <<legit>> as Org
+actor "Servicio de correo\lectronico" <<legit>> as Mail
+
+' --------------------------- Objetivos legítimos ---------------------------
+rectangle "Recuperar el acceso a su cuenta\nsin desplazarse y sin perder datos" <<goal>> as G1
+rectangle "Gestionar incidencias urbanas\ncon cuentas protegidas" <<goal>> as G2
+rectangle "Proteger las cuentas frente a\nusurpaciones y reducir carga de soporte" <<goal>> as G3
+rectangle "Garantizar la confidencialidad de\nlos datos y la disponibilidad del servicio" <<goal>> as G4
+rectangle "Entregar el mensaje con el token\nal buzón del destinatario" <<goal>> as G5
+
+' ----------------------------- Dependencias --------------------------------
+Ciudadano --> G1
+G1 --> SUD : «dependency»\nrecuperar contraseña
+SUD --> G5 : «dependency»\nentregar token
+Mail --> G5
+G2 --> SUD : «dependency»\nautenticarse con la nueva contraseña
+Gestor --> G2
+G3 --> SUD : «dependency»\nauditar eventos de recuperación
+Admin --> G3
+G4 --> SUD : «dependency»\noperar de forma segura
+Org --> G4
+
+' --------------------------- Actores maliciosos ----------------------------
+actor "Atacante remoto\n(fuerza bruta / phishing)" <<attacker>> as Atacante
+actor "Atacante con acceso\nal correo de la víctima" <<attacker>> as Intruso
+actor "Atacante de disponibilidad\n(spam de solicitudes)" <<attacker>> as Flooder
+
+' ----------------------- Objetivos maliciosos (amenazas) --------------------
+rectangle "Adquirir un token válido para\nhacerse pasar por otro usuario" <<threat>> as A1
+rectangle "Averiguar qué correos/cuentas\nexisten en el sistema (enumeración)" <<threat>> as A2
+rectangle "Saturar el servicio de recuperación\no bombardear buzones (DoS)" <<threat>> as A3
+rectangle "Reutilizar o suplantar un token\nya consumido o interceptado" <<threat>> as A4
+
+Atacante --> A1
+Atacante --> A2
+Flooder --> A3
+Intruso --> A4
+
+' ------------------------ Objetivos de seguridad ----------------------------
+rectangle "SG1 · Impedir la usurpación de cuentas:\ntoken aleatorio, de un solo uso y caducable" <<secgoal>> as SG1
+rectangle "SG2 · No revelar la existencia\nde cuentas (anti-enumeración)" <<secgoal>> as SG2
+rectangle "SG3 · Limitar la frecuencia de solicitudes\npara preservar la disponibilidad" <<secgoal>> as SG3
+rectangle "SG4 · Registrar y auditar todos los\neventos de recuperación" <<secgoal>> as SG4
+rectangle "SG5 · Proteger el token en reposo y en los\nregistros (confidencialidad)" <<secgoal>> as SG5
+rectangle "SG6 · Revocar sesiones activas al\nrestablecer la contraseña" <<secgoal>> as SG6
+
+A1 .. SG1 : «mitiga»
+A4 .. SG1 : «mitiga»
+A2 .. SG2 : «mitiga»
+A3 .. SG3 : «mitiga»
+A1 .. SG4 : «mitiga»
+A2 .. SG4 : «mitiga»
+A1 .. SG5 : «mitiga»
+A4 .. SG5 : «mitiga»
+A1 .. SG6 : «mitiga»
+A4 .. SG6 : «mitiga»
+
+SUD .. SG1 : «satisface»
+SUD .. SG2 : «satisface»
+SUD .. SG3 : «satisface»
+SUD .. SG4 : «satisface»
+SUD .. SG5 : «satisface»
+SUD .. SG6 : «satisface»
+
+legend bottom
+  |= Elemento ||= Representación |
+  | Actor legítimo / malicioso | actor azul / rojo |
+  | Objetivo legítimo | rectángulo verde «goal» |
+  | Objetivo malicioso (amenaza) | rectángulo naranja «threat» |
+  | Objetivo de seguridad | rectángulo morado «secgoal» |
+  | Dependencia entre actores | flecha «dependency» |
+  | Mitigación / satisfacción | línea discontinua «mitiga» / «satisface» |
+endlegend
+@enduml

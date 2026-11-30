@@ -1,0 +1,10 @@
+{
+  "name": "coordia-p10-experimento-a",
+  "version": "1.0.0",
+  "private": true,
+  "description": "P10 · Experimento A: recuperación de contraseña con IA a partir de instrucciones textuales",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

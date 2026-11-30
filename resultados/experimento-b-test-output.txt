@@ -1,0 +1,20 @@
+✔ T1 (P1): un token válido restablece una vez y queda invalidado al reutilizarse (159.612949ms)
+✔ T2 (P1): dos solicitudes generan tokens distintos y aleatorios (36.113802ms)
+✔ T3 (P2): un token caducado se rechaza, incluso con contraseña correcta (71.111276ms)
+✔ T4 (P3): el almacén y los registros no contienen el token en claro (35.224996ms)
+✔ T5 (P4): la respuesta a la solicitud es idéntica para un correo existente y uno inexistente (43.396371ms)
+✔ T6 (P5): superado el límite de solicitudes se rechazan nuevas peticiones y la ventana se renueva (36.632885ms)
+✔ T7 (P5/P4): el rechazo por frecuencia no difiere entre cuenta existente e inexistente (34.426751ms)
+✔ T8 (P6): una contraseña corta se rechaza y el token sigue siendo utilizable (103.01193ms)
+✔ T9 (P6): tras un restablecimiento la nueva contraseña autentica y la anterior no (137.39488ms)
+✔ T10 (P7): la secuencia completa de eventos queda registrada, sin tokens en claro (70.805194ms)
+✔ T11 (P8): las sesiones activas quedan revocadas tras el restablecimiento (154.454194ms)
+✔ T12 (P9): un token truncado o alterado se rechaza (comparación sobre hash) (68.486699ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1217.431034

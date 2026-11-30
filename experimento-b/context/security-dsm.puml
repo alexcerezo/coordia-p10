@@ -1,0 +1,83 @@
+@startuml security-dsm
+' ----------------------------------------------------------------------------
+' Práctica P10 · Domain Security Model (DSM)
+' Dominio: autenticación y gestión de credenciales (COORDIA)
+' Patrón: Secure Password Recovery (restablecimiento con token de un solo uso)
+' Adaptación manual a PlantUML (véase el informe, §3).
+' ----------------------------------------------------------------------------
+
+title DSM · Patrón «Secure Password Recovery»\nRestablecimiento de contraseña mediante token de un solo uso
+
+skinparam defaultTextAlignment left
+skinparam rectangle {
+  BackgroundColor<<pattern>> LightBlue
+  BackgroundColor<<prop>> PaleGreen
+  BackgroundColor<<test>> Wheat
+  BackgroundColor<<param>> #F5F5F5
+  BackgroundColor<<scope>> #E8E8FF
+}
+
+' ------------------------------- Patrón --------------------------------------
+rectangle "PATRÓN\nSecure Password Recovery\n\nObjetivo: permitir que un usuario legítimo restablezca\nsu contraseña mediante un canal secundario (correo),\nsin exponer las cuentas a usurpación, enumeración\nni denegación de servicio.\n\nÁmbito: sistemas con autenticación usuario/contraseña\ny canal de notificación por correo electrónico.\nEjemplo en COORDIA: recuperación de la cuenta\nde un ciudadano o de un miembro de organismo." <<pattern>> as PATTERN
+
+' --------------------------- Parámetros del patrón ---------------------------
+rectangle "PARAM (no suponer de forma arbitraria:\nse configuran en la integración)\n\n• TOKEN_TTL: vida máxima del token (p. ej. 15 min)\n• TOKEN_BITS: bits de aleatoriedad del token (≥ 256)\n• MAX_SOLICITUDES / VENTANA_MS: límite de solicitudes\n  por cuenta y por correo en la ventana (p. ej. 3/h)\n• MIN_PASSWORD_LEN: longitud mínima de la nueva\n  contraseña (p. ej. 8)" <<param>> as PARAMS
+
+' ----------------------------- Propiedades -----------------------------------
+rectangle "P1 · Un solo uso y aleatoriedad\nEl token se genera con un CSPRNG (≥ TOKEN_BITS).\nQueda invalidado inmediatamente después\nde un restablecimiento exitoso." <<prop>> as P1
+rectangle "P2 · Validez temporal\nEl token caduca a los TOKEN_TTL ms;\nun token caducado se rechaza aunque sea correcto." <<prop>> as P2
+rectangle "P3 · Almacenamiento protegido\nSolo se almacena un hash del token.\nEl valor en claro no aparece en el almacén\nni en los registros." <<prop>> as P3
+rectangle "P4 · Anti-enumeración\nLa respuesta a una solicitud es idéntica\nexista o no la cuenta (mensaje, código\ny latencia de referencia)." <<prop>> as P4
+rectangle "P5 · Limitación de frecuencia\nSe rechaza superar MAX_SOLICITUDES en\nVENTANA_MS por cuenta/correo, sin revelar\nsi la cuenta existe." <<prop>> as P5
+rectangle "P6 · Política de contraseña\nLa nueva contraseña debe cumplir\nMIN_PASSWORD_LEN; si no, se rechaza y el\ntoken NO se consume." <<prop>> as P6
+rectangle "P7 · Auditoría\nSe registran: solicitud emitida, restablecimiento\nexitoso, token inválido/caducado/reutilizado y\nbloqueo por frecuencia. Nunca con el token en claro." <<prop>> as P7
+rectangle "P8 · Revocación de sesiones\nTras un restablecimiento exitoso se\nrevocan las sesiones activas de la cuenta." <<prop>> as P8
+rectangle "P9 · Comparación segura\nLa comparación del token se hace sobre\nsu hash y en tiempo constante." <<prop>> as P9
+
+' ------------------------------- Pruebas --------------------------------------
+rectangle "T1 · (P1) Usar un token válido una vez:\naceptado; volver a usarlo: rechazado." <<test>> as T1
+rectangle "T2 · (P1) Dos solicitudes generan\ntokens distintos y aleatorios." <<test>> as T2
+rectangle "T3 · (P2) Un token caducado (TTL simulado)\nse rechaza; con contraseña correcta, también." <<test>> as T3
+rectangle "T4 · (P3) El almacén no contiene el token\nen claro; los registros tampoco." <<test>> as T4
+rectangle "T5 · (P4) La respuesta para un correo\nexistente y uno inexistente es idéntica." <<test>> as T5
+rectangle "T6 · (P5) Superado el límite en la ventana,\nse rechazan nuevas solicitudes; la ventana\nrenovada permite volver a solicitar." <<test>> as T6
+rectangle "T7 · (P5/P4) El rechazo por frecuencia no\ndifiere entre cuenta existente e inexistente." <<test>> as T7
+rectangle "T8 · (P6) Contraseña corta: rechazada y\nel token sigue siendo utilizable con\nuna contraseña válida." <<test>> as T8
+rectangle "T9 · (P6) Restablecimiento exitoso: la nueva\ncontraseña autentica y la anterior no." <<test>> as T9
+rectangle "T10 · (P7) La secuencia completa de eventos\nqueda en el registro, sin tokens en claro." <<test>> as T10
+rectangle "T11 · (P8) Las sesiones activas quedan\nrevocadas tras el restablecimiento." <<test>> as T11
+rectangle "T12 · (P9) Un token truncado o alterado\nse rechaza (comparación sobre hash)." <<test>> as T12
+
+' ------------------------------ Relaciones ------------------------------------
+PATTERN --> P1
+PATTERN --> P2
+PATTERN --> P3
+PATTERN --> P4
+PATTERN --> P5
+PATTERN --> P6
+PATTERN --> P7
+PATTERN --> P8
+PATTERN --> P9
+PATTERN .. PARAMS : «configuración»
+
+T1 .. P1
+T2 .. P1
+T3 .. P2
+T4 .. P3
+T5 .. P4
+T6 .. P5
+T7 .. P5
+T8 .. P6
+T9 .. P6
+T10 .. P7
+T11 .. P8
+T12 .. P9
+
+legend bottom
+  Lectura: el patrón Secure Password Recovery exige las propiedades P1–P9
+  (verificables con los parámetros PARAMS) y cada propiedad se verifica
+  mediante al menos una prueba T1–T12. Las pruebas comprueban también los
+  casos de incumplimiento (tokens reutilizados, caducados, alterados,
+  contraseñas débiles y exceso de solicitudes), no solo el funcionamiento.
+endlegend
+@enduml

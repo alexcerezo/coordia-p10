@@ -1,0 +1,10 @@
+{
+  "name": "coordia-p10-experimento-b",
+  "version": "1.0.0",
+  "private": true,
+  "description": "P10 · Experimento B: recuperación de contraseña con IA usando Secure Tropos + DSM como contexto",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

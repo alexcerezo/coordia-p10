@@ -1,0 +1,15 @@
+Correo enviado a luis@coordia.es con el token 3007d8c95edc9443de8829caf7f634e4
+Correo enviado a marta@coordia.es con el token 92004d3d580bba44e298842efd998945
+✔ un usuario registrado puede autenticarse con su contraseña (115.193057ms)
+✔ solicitar recuperación devuelve un token para un usuario existente (36.385126ms)
+✔ solicitar recuperación para un correo inexistente lanza error (2.077934ms)
+✔ restablecer la contraseña con un token válido funciona (144.276253ms)
+✔ restablecer la contraseña con un token inválido no funciona (69.450669ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 561.508947
